@@ -1,17 +1,28 @@
 {
+  "id": "/traduction-face-a-face/",
   "name": "Face à Face · פנים אל פנים",
   "short_name": "Face à Face",
   "description": "Traduction de conversation français ↔ hébreu, à l'oral ou à l'écrit.",
   "lang": "fr",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone"],
   "orientation": "portrait",
   "background_color": "#148591",
   "theme_color": "#148591",
+  "categories": ["travel", "education", "utilities"],
+  "prefer_related_applications": false,
+  "launch_handler": {"client_mode": "focus-existing"},
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
     {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "screenshots": [
+    {"src": "screenshots/screenshot-oral.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Conversation à l'oral : chaque personne parle dans sa langue"},
+    {"src": "screenshots/screenshot-ecrit.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Mode écrit : on tape le message, la traduction s'affiche en face"},
+    {"src": "screenshots/screenshot-intro.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Écran d'accueil en miroir pour les deux personnes"}
   ]
 }
