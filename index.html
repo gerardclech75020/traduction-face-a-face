@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Traduction face à face</title>
+<meta name="theme-color" content="#0b3d91">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0b3d91;--blue2:#0a2f6e;--paper:#ffffff;--ink:#101828;--accent:#ff5a3c;--bar:#0d1117;--muted:#667085}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:16px/1.45 Rubik,system-ui,sans-serif;background:var(--bar);overflow:hidden;
+  display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,textarea,select,input{font:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.half{display:flex;flex-direction:column;padding:12px 14px;gap:10px;overflow:hidden}
+.half.top{background:var(--blue);color:#fff;transform:rotate(180deg)}
+body.noflip .half.top{transform:none}
+.half.bottom{background:var(--paper);color:var(--ink)}
+.half header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:500}
+.half header .lang{font-size:15px;opacity:.85}
+.half header .status{font-size:14px;opacity:.75}
+
+.log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 2px 6px;overscroll-behavior:contain}
+.empty{margin:auto;text-align:center;opacity:.65;max-width:28ch;font-size:15px}
+.msg{max-width:86%;padding:9px 13px;border-radius:16px;font-size:19px;line-height:1.35;border:0;text-align:start;color:inherit}
+.msg small{display:block;font-size:13px;opacity:.7;margin-top:3px}
+.msg.mine{align-self:flex-end;border-end-end-radius:4px}
+.msg.theirs{align-self:flex-start;border-end-start-radius:4px}
+.top .msg.mine{background:rgba(255,255,255,.16)}
+.top .msg.theirs{background:#fff;color:var(--ink)}
+.bottom .msg.mine{background:#e8edf7}
+.bottom .msg.theirs{background:var(--blue);color:#fff}
+.msg.pending{opacity:.6}
+.live{min-height:1.4em;font-size:18px;font-style:italic;opacity:.8}
+
+.controls{display:flex;gap:10px;align-items:flex-end}
+.mic{flex:1;min-height:64px;border-radius:32px;border:0;font-size:19px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px}
+.top .mic{background:#fff;color:var(--blue)}
+.bottom .mic{background:var(--blue);color:#fff}
+.mic.on{background:var(--accent)!important;color:#fff!important;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(255,90,60,.25)}}
+@media (prefers-reduced-motion:reduce){.mic.on{animation:none}}
+.mic svg{width:26px;height:26px}
+.write{flex:1;display:none;gap:8px}
+.write textarea{flex:1;min-height:56px;max-height:120px;resize:none;border-radius:14px;padding:10px 12px;font-size:17px;border:2px solid transparent}
+.top .write textarea{background:rgba(255,255,255,.95);color:var(--ink)}
+.bottom .write textarea{background:#f0f2f6;color:var(--ink)}
+.send{min-width:72px;min-height:56px;border-radius:14px;border:0;font-weight:500}
+.top .send{background:#fff;color:var(--blue)}
+.bottom .send{background:var(--blue);color:#fff}
+body.written .mic{display:none}
+body.written .write{display:flex}
+
+.bar{background:var(--bar);color:#fff;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;padding:8px 10px}
+.bar button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #344054;background:#1d2939;color:#fff;font-size:15px;display:flex;align-items:center;gap:6px}
+.bar button[aria-pressed=true]{background:#fff;color:var(--bar);border-color:#fff}
+.bar svg{width:18px;height:18px}
+.seg{display:flex;border-radius:22px;overflow:hidden;border:1px solid #344054}
+.seg button{border:0;border-radius:0}
+
+dialog{border:0;border-radius:18px;padding:20px;max-width:min(440px,92vw);width:100%;color:var(--ink);background:#fff}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h2{margin:0 0 12px;font-size:22px}
+dialog label{display:block;margin:12px 0 4px;font-weight:500;font-size:15px}
+dialog select,dialog input{width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid #d0d5dd;font-size:16px;background:#fff;color:var(--ink)}
+dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+dialog .row button{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #d0d5dd;background:#fff;color:var(--ink)}
+dialog .row button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+dialog .row button.danger{background:#b42318;color:#fff;border-color:#b42318}
+dialog p.note{font-size:14px;color:var(--muted);margin:6px 0 0}
+.check{display:flex;align-items:center;gap:10px;margin-top:14px}
+.check input{width:22px;height:22px;min-height:0}
+.toast{position:fixed;left:50%;bottom:calc(50% - 22px);transform:translateX(-50%);background:var(--accent);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:9;max-width:90vw;text-align:center;display:none}
+</style>
+</head>
+<body>
+
+<section class="half top" id="side-b" aria-label="Côté partenaire">
+  <header><span class="lang"></span><span class="status"></span></header>
+  <div class="log" aria-live="polite"></div>
+  <div class="live"></div>
+  <div class="controls">
+    <button class="mic" type="button"></button>
+    <div class="write"><textarea rows="2"></textarea><button class="send" type="button"></button></div>
+  </div>
+</section>
+
+<nav class="bar" aria-label="Commandes">
+  <div class="seg" role="group" aria-label="Mode">
+    <button type="button" id="mode-oral" aria-pressed="true">Oral</button>
+    <button type="button" id="mode-written" aria-pressed="false">Écrit</button>
+  </div>
+  <button type="button" id="voice" aria-pressed="true" aria-label="Lire les traductions à voix haute" title="Lire les traductions à voix haute">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+  <button type="button" id="save">Sauvegarder</button>
+  <button type="button" id="clear" aria-label="Effacer" title="Effacer la conversation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+  <button type="button" id="settings" aria-label="Réglages">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</nav>
+
+<section class="half bottom" id="side-a" aria-label="Mon côté">
+  <header><span class="lang"></span><span class="status"></span></header>
+  <div class="log" aria-live="polite"></div>
+  <div class="live"></div>
+  <div class="controls">
+    <button class="mic" type="button"></button>
+    <div class="write"><textarea rows="2"></textarea><button class="send" type="button"></button></div>
+  </div>
+</section>
+
+<dialog id="dlg-clear">
+  <h2>Effacer la conversation ?</h2>
+  <p>Tous les messages seront supprimés de ce téléphone. Pensez à sauvegarder avant si vous voulez les garder.</p>
+  <div class="row"><button type="button" data-close>Annuler</button><button type="button" class="danger" id="clear-ok">Effacer</button></div>
+</dialog>
+
+<dialog id="dlg-settings">
+  <h2>Réglages</h2>
+  <label for="set-lang-a">Ma langue (en bas)</label>
+  <select id="set-lang-a"></select>
+  <label for="set-name-a">Mon prénom (pour la sauvegarde)</label>
+  <input id="set-name-a" autocomplete="off">
+  <label for="set-lang-b">Langue d'en face (en haut)</label>
+  <select id="set-lang-b"></select>
+  <label for="set-name-b">Prénom d'en face</label>
+  <input id="set-name-b" autocomplete="off">
+  <label for="set-rate">Vitesse de lecture</label>
+  <select id="set-rate"><option value="0.8">Lente</option><option value="0.95">Normale</option><option value="1.1">Rapide</option></select>
+  <div class="check"><input type="checkbox" id="set-flip"><label for="set-flip" style="margin:0">Retourner la moitié du haut (face à face)</label></div>
+  <label for="set-email">Adresse e-mail (facultatif)</label>
+  <input id="set-email" type="email" autocomplete="email" inputmode="email">
+  <p class="note">Le service de traduction gratuit (MyMemory) autorise environ 5 000 caractères par jour sans e-mail, et 50 000 avec. L'adresse n'est envoyée qu'à ce service.</p>
+  <div class="row"><button type="button" data-close>Fermer</button><button type="button" class="primary" id="set-ok">Enregistrer</button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const LANGS={
+  fr:{name:'Français',sr:'fr-FR',tts:['fr-FR','fr'],mt:'fr-FR',dir:'ltr',
+      ui:{speak:'Parler',listening:'J’écoute…',type:'Écrire un message…',send:'Envoyer',empty:'Appuyez sur « Parler » et parlez en français. La traduction s’affichera en face.',translating:'Traduction…',mic:'Micro refusé : autorisez-le dans Chrome.',nosr:'La reconnaissance vocale n’est pas disponible sur ce navigateur. Utilisez Chrome, ou le mode Écrit.',nomatch:'Je n’ai rien entendu. Réessayez.',err:'Traduction impossible pour l’instant.'}},
+  he:{name:'עברית',sr:'he-IL',tts:['he-IL','iw-IL','he','iw'],mt:'he-IL',dir:'rtl',
+      ui:{speak:'לדבר',listening:'מקשיב…',type:'לכתוב הודעה…',send:'שליחה',empty:'לחצו על « לדבר » ודברו בעברית. התרגום יופיע מולכם.',translating:'מתרגם…',mic:'המיקרופון חסום: יש לאשר אותו ב-Chrome.',nosr:'זיהוי דיבור לא זמין בדפדפן הזה. השתמשו ב-Chrome או במצב כתיבה.',nomatch:'לא שמעתי כלום. נסו שוב.',err:'התרגום אינו זמין כרגע.'}},
+  en:{name:'English',sr:'en-US',tts:['en-US','en-GB','en'],mt:'en-GB',dir:'ltr',
+      ui:{speak:'Speak',listening:'Listening…',type:'Type a message…',send:'Send',empty:'Tap “Speak” and talk in English. The translation will appear opposite.',translating:'Translating…',mic:'Microphone blocked: allow it in Chrome.',nosr:'Speech recognition is not available in this browser. Use Chrome, or Written mode.',nomatch:'I didn’t hear anything. Try again.',err:'Translation unavailable right now.'}}
+};
+const KEY='trad.v1.';
+const load=(k,d)=>{try{const v=localStorage.getItem(KEY+k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}};
+
+let cfg=Object.assign({a:'fr',b:'he',nameA:'Moi',nameB:'',rate:'0.95',flip:true,email:'',mode:'oral',voice:true},load('cfg',{}));
+let msgs=load('msgs',[]);
+const $=s=>document.querySelector(s);
+const sides={a:$('#side-a'),b:$('#side-b')};
+const other=s=>s==='a'?'b':'a';
+const L=s=>LANGS[cfg[s]];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const micIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
+
+function applyCfg(){
+  document.body.classList.toggle('written',cfg.mode==='written');
+  document.body.classList.toggle('noflip',!cfg.flip);
+  $('#mode-oral').setAttribute('aria-pressed',cfg.mode==='oral');
+  $('#mode-written').setAttribute('aria-pressed',cfg.mode==='written');
+  $('#voice').setAttribute('aria-pressed',cfg.voice);
+  for(const s of ['a','b']){
+    const el=sides[s],l=L(s);
+    el.lang=cfg[s];el.dir=l.dir;
+    el.querySelector('.lang').textContent=l.name+' → '+L(other(s)).name;
+    el.querySelector('.mic').innerHTML=micIcon+'<span>'+esc(l.ui.speak)+'</span>';
+    el.querySelector('textarea').placeholder=l.ui.type;
+    el.querySelector('.send').textContent=l.ui.send;
+  }
+  render();
+}
+
+function fmtTime(t){return new Date(t).toLocaleTimeString(cfg.a==='he'?'he-IL':'fr-FR',{hour:'2-digit',minute:'2-digit'})}
+function render(){
+  for(const s of ['a','b']){
+    const log=sides[s].querySelector('.log');
+    if(!msgs.length){log.innerHTML='<div class="empty">'+esc(L(s).ui.empty)+'</div>';continue}
+    log.innerHTML=msgs.map((m,i)=>{
+      const txt=m[s]??(m.from===s?'':'…');
+      const mine=m.from===s;
+      return '<button type="button" class="msg '+(mine?'mine':'theirs')+(m[s]==null?' pending':'')+'" data-i="'+i+'" data-side="'+s+'">'+esc(txt||'…')+'<small>'+fmtTime(m.t)+'</small></button>';
+    }).join('');
+    log.scrollTop=log.scrollHeight;
+  }
+}
+function persist(){store('msgs',msgs)}
+
+/* Traduction (MyMemory, gratuit, sans compte) */
+function chunks(text){
+  const parts=text.match(/[^.!?。؟\n]+[.!?。؟\n]*/g)||[text];const out=[];let cur='';
+  for(const p of parts){if((cur+p).length>450&&cur){out.push(cur);cur=''}cur+=p}
+  if(cur)out.push(cur);return out;
+}
+const decode=t=>{const d=document.createElement('textarea');d.innerHTML=t;return d.value};
+async function translate(text,from,to){
+  const res=[];
+  for(const c of chunks(text)){
+    const u=new URL('https://api.mymemory.translated.net/get');
+    u.searchParams.set('q',c.trim());u.searchParams.set('langpair',LANGS[from].mt+'|'+LANGS[to].mt);
+    if(cfg.email)u.searchParams.set('de',cfg.email);
+    const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    if(String(j.responseStatus)!=='200')throw new Error(j.responseDetails||'erreur');
+    res.push(decode(j.responseData.translatedText));
+  }
+  return res.join(' ');
+}
+
+/* Synthèse vocale */
+let voices=[];
+const loadVoices=()=>{voices=speechSynthesis.getVoices()};
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function speak(text,lang){
+  if(!('speechSynthesis' in window)||!text)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);const l=LANGS[lang];
+  u.lang=l.tts[0];u.rate=+cfg.rate;
+  const v=voices.find(v=>l.tts.some(t=>v.lang.replace('_','-').toLowerCase()===t.toLowerCase()))||voices.find(v=>l.tts.some(t=>v.lang.toLowerCase().startsWith(t.slice(0,2))));
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+
+async function handle(side,text){
+  text=text.trim();if(!text)return;
+  const m={from:side,t:Date.now(),[side]:text};msgs.push(m);render();persist();
+  const o=other(side);
+  sides[o].querySelector('.status').textContent=L(o).ui.translating;
+  try{
+    m[o]=await translate(text,cfg[side],cfg[o]);
+    if(cfg.voice)speak(m[o],cfg[o]);
+  }catch(e){
+    m[o]=null;toast(L('a').ui.err+' ('+e.message+')');
+    msgs.splice(msgs.indexOf(m),1);
+    sides[side].querySelector('textarea').value=text;
+  }
+  sides[o].querySelector('.status').textContent='';
+  render();persist();
+}
+
+/* Reconnaissance vocale */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,recSide=null;
+function stopRec(){if(rec){try{rec.stop()}catch(e){}}}
+function listen(side){
+  if(!SR){toast(L(side).ui.nosr);return}
+  if(rec){const same=recSide===side;stopRec();if(same)return}
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+  const r=new SR();rec=r;recSide=side;
+  r.lang=L(side).sr;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  const el=sides[side],live=el.querySelector('.live'),btn=el.querySelector('.mic');
+  let finalText='';
+  btn.classList.add('on');btn.querySelector('span').textContent=L(side).ui.listening;
+  r.onresult=e=>{let interim='';finalText='';
+    for(const res of e.results){if(res.isFinal)finalText+=res[0].transcript;else interim+=res[0].transcript}
+    live.textContent=finalText+interim;};
+  r.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed')toast(L(side).ui.mic);
+    else if(e.error==='no-speech')toast(L(side).ui.nomatch);
+    else if(e.error!=='aborted')toast(e.error);
+  };
+  r.onend=()=>{
+    btn.classList.remove('on');btn.querySelector('span').textContent=L(side).ui.speak;
+    const t=(finalText||live.textContent).trim();live.textContent='';
+    if(rec===r){rec=null;recSide=null}
+    if(t)handle(side,t);
+  };
+  try{r.start()}catch(e){toast(e.message)}
+}
+
+for(const s of ['a','b']){
+  const el=sides[s],ta=el.querySelector('textarea');
+  el.querySelector('.mic').addEventListener('click',()=>listen(s));
+  const send=()=>{const t=ta.value;ta.value='';handle(s,t)};
+  el.querySelector('.send').addEventListener('click',send);
+  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+  el.querySelector('.log').addEventListener('click',e=>{
+    const b=e.target.closest('.msg');if(!b)return;const m=msgs[+b.dataset.i];const sd=b.dataset.side;
+    if(m&&m[sd])speak(m[sd],cfg[sd]);
+  });
+}
+
+$('#mode-oral').addEventListener('click',()=>{cfg.mode='oral';store('cfg',cfg);applyCfg()});
+$('#mode-written').addEventListener('click',()=>{cfg.mode='written';stopRec();store('cfg',cfg);applyCfg()});
+$('#voice').addEventListener('click',()=>{cfg.voice=!cfg.voice;if(!cfg.voice&&'speechSynthesis' in window)speechSynthesis.cancel();store('cfg',cfg);applyCfg()});
+
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+$('#clear').addEventListener('click',()=>$('#dlg-clear').showModal());
+$('#clear-ok').addEventListener('click',()=>{msgs=[];persist();render();$('#dlg-clear').close();toast('Conversation effacée')});
+
+function transcript(){
+  const d=new Date();
+  const nA=cfg.nameA||LANGS[cfg.a].name,nB=cfg.nameB||LANGS[cfg.b].name;
+  let out='Conversation du '+d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'\n\n';
+  for(const m of msgs){
+    const who=m.from==='a'?nA:nB,o=other(m.from);
+    out+='['+fmtTime(m.t)+'] '+who+' ('+LANGS[cfg[m.from]].name+') : '+m[m.from]+'\n';
+    out+='        → '+LANGS[cfg[o]].name+' : '+(m[o]||'')+'\n\n';
+  }
+  return out;
+}
+$('#save').addEventListener('click',async()=>{
+  if(!msgs.length){toast('Rien à sauvegarder pour l’instant');return}
+  const d=new Date(),pad=n=>String(n).padStart(2,'0');
+  const name='conversation-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'-'+pad(d.getHours())+'h'+pad(d.getMinutes())+'.txt';
+  const file=new File([transcript()],name,{type:'text/plain'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}
+  }catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Conversation enregistrée dans Téléchargements');
+});
+
+const selA=$('#set-lang-a'),selB=$('#set-lang-b');
+selA.innerHTML=selB.innerHTML=Object.entries(LANGS).map(([k,v])=>'<option value="'+k+'">'+v.name+'</option>').join('');
+$('#settings').addEventListener('click',()=>{
+  selA.value=cfg.a;selB.value=cfg.b;$('#set-name-a').value=cfg.nameA;$('#set-name-b').value=cfg.nameB;
+  $('#set-rate').value=cfg.rate;$('#set-flip').checked=cfg.flip;$('#set-email').value=cfg.email;
+  $('#dlg-settings').showModal();
+});
+$('#set-ok').addEventListener('click',()=>{
+  if(selA.value===selB.value){toast('Choisissez deux langues différentes');return}
+  if(msgs.length&&(selA.value!==cfg.a||selB.value!==cfg.b)){toast('Effacez ou sauvegardez d’abord la conversation pour changer de langues');return}
+  Object.assign(cfg,{a:selA.value,b:selB.value,nameA:$('#set-name-a').value.trim(),nameB:$('#set-name-b').value.trim(),
+    rate:$('#set-rate').value,flip:$('#set-flip').checked,email:$('#set-email').value.trim()});
+  store('cfg',cfg);applyCfg();$('#dlg-settings').close();
+});
+
+applyCfg();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
