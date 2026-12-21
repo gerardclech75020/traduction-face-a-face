@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Face à Face · פנים אל פנים</title>
-<meta name="theme-color" content="#0b3d91">
+<meta name="theme-color" content="#3d74c9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#0b3d91;--blue2:#0a2f6e;--paper:#ffffff;--ink:#101828;--accent:#ff5a3c;--bar:#0d1117;--muted:#667085}
+:root{--heb:#3d74c9;--blue:#2f62b3;--blue2:#0a2f6e;--paper:#ffffff;--ink:#101828;--accent:#ff5a3c;--bar:#1f2a3c;--muted:#667085}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;font:16px/1.45 Rubik,system-ui,sans-serif;background:var(--bar);overflow:hidden;
@@ -22,7 +22,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 .half{display:flex;flex-direction:column;padding:12px 14px;gap:10px;overflow:hidden}
-.half.top{background:var(--blue);color:#fff;transform:rotate(180deg)}
+.half.top{background:var(--heb);color:#fff;transform:rotate(180deg)}
 body.noflip .half.top{transform:none}
 .half.bottom{background:var(--paper);color:var(--ink)}
 .half header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:500}
@@ -44,7 +44,7 @@ body.noflip .half.top{transform:none}
 
 .controls{display:flex;gap:10px;align-items:flex-end}
 .mic{flex:1;min-height:64px;border-radius:32px;border:0;font-size:19px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px}
-.top .mic{background:#fff;color:var(--blue)}
+.top .mic{background:#fff;color:var(--heb)}
 .bottom .mic{background:var(--blue);color:#fff}
 .mic.on{background:var(--accent)!important;color:#fff!important;animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 10px rgba(255,90,60,.25)}}
@@ -55,7 +55,7 @@ body.noflip .half.top{transform:none}
 .top .write textarea{background:rgba(255,255,255,.95);color:var(--ink)}
 .bottom .write textarea{background:#f0f2f6;color:var(--ink)}
 .send{min-width:72px;min-height:56px;border-radius:14px;border:0;font-weight:500}
-.top .send{background:#fff;color:var(--blue)}
+.top .send{background:#fff;color:var(--heb)}
 .bottom .send{background:var(--blue);color:#fff}
 body.written .mic{display:none}
 body.written .write{display:flex}
@@ -83,7 +83,7 @@ dialog p.note{font-size:14px;color:var(--muted);margin:6px 0 0}
 .intro{position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:1fr auto 1fr;cursor:pointer;transition:opacity .5s}
 .intro.out{opacity:0;pointer-events:none}
 .intro div{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(40px,12vw,64px);line-height:1.05;text-align:center;padding:20px}
-.intro .ib{background:var(--blue);color:#fff;transform:rotate(180deg)}
+.intro .ib{background:var(--heb);color:#fff;transform:rotate(180deg)}
 .intro .ia{background:#fff;color:var(--blue)}
 .intro p{margin:0;background:var(--bar);color:#fff;text-align:center;padding:12px;font-size:15px}
 @media (prefers-reduced-motion:reduce){.intro{transition:none}}
@@ -354,7 +354,7 @@ $('#set-ok').addEventListener('click',()=>{
 });
 
 applyCfg();
-{const it=$('#intro');const go=()=>{it.classList.add('out');setTimeout(()=>it.remove(),600)};it.addEventListener('click',go);it.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go()});setTimeout(go,2500)}
+{const it=$('#intro');const go=()=>{it.classList.add('out');setTimeout(()=>it.remove(),600)};it.addEventListener('click',go);it.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go()});setTimeout(go,5000)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
