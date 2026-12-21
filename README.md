@@ -1,4 +1,4 @@
-# Traduction face à face
+# Face à Face · פנים אל פנים
 
 Petite application web (PWA) de traduction de conversation français ↔ hébreu, pensée pour deux personnes assises face à face avec un seul téléphone.
 

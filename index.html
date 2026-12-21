@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Traduction face à face</title>
+<title>Face à Face · פנים אל פנים</title>
 <meta name="theme-color" content="#0b3d91">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -80,9 +80,21 @@ dialog p.note{font-size:14px;color:var(--muted);margin:6px 0 0}
 .check{display:flex;align-items:center;gap:10px;margin-top:14px}
 .check input{width:22px;height:22px;min-height:0}
 .toast{position:fixed;left:50%;bottom:calc(50% - 22px);transform:translateX(-50%);background:var(--accent);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:9;max-width:90vw;text-align:center;display:none}
+.intro{position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:1fr auto 1fr;cursor:pointer;transition:opacity .5s}
+.intro.out{opacity:0;pointer-events:none}
+.intro div{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(40px,12vw,64px);line-height:1.05;text-align:center;padding:20px}
+.intro .ib{background:var(--blue);color:#fff;transform:rotate(180deg)}
+.intro .ia{background:#fff;color:var(--blue)}
+.intro p{margin:0;background:var(--bar);color:#fff;text-align:center;padding:12px;font-size:15px}
+@media (prefers-reduced-motion:reduce){.intro{transition:none}}
 </style>
 </head>
 <body>
+<div class="intro" id="intro" role="button" tabindex="0" aria-label="Commencer">
+  <div class="ib" lang="he" dir="rtl">פנים אל פנים</div>
+  <p>Touchez pour commencer · לחצו כדי להתחיל</p>
+  <div class="ia">Face à Face</div>
+</div>
 
 <section class="half top" id="side-b" aria-label="Côté partenaire">
   <header><span class="lang"></span><span class="status"></span></header>
@@ -342,6 +354,7 @@ $('#set-ok').addEventListener('click',()=>{
 });
 
 applyCfg();
+{const it=$('#intro');const go=()=>{it.classList.add('out');setTimeout(()=>it.remove(),600)};it.addEventListener('click',go);it.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go()});setTimeout(go,2500)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
